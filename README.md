@@ -8,22 +8,37 @@ The app that started everything. I run a small frozen-goods business, and I was 
 
 ## What it does
 
-One business manager for a small shop, organized into tabs:
+One business manager for a small shop:
 
-- **Shop**: product catalog with cart-style checkout for walk-in sales
-- **Orders**: order tracking from placed to paid
+- **Home**: the day at a glance
+- **POS**: punch in walk-in sales, apply a discount, park a sale and come back to it
+- **Catalog**: a customer-facing product board you can export as an image or PDF
+- **Orders & Customers**: order tracking from pending to paid to done
+- **Products**: pricing, categories, photos and unit cost, plus an import that merges a supplier's price list without overwriting your own prices or stock
+- **Inventory**: stock levels with low-stock and expiry alerts
 - **Invoice**: sales invoices with printable receipts
-- **Profits**: daily and monthly profit view, cost vs. sell per item
-- **Products**: the catalog itself, with pricing, categories, and cost tracking
-- **Inventory**: stock levels with low-stock and expiry alerts; auto-deducts when an invoice is saved
-- **Reports & Settings**: CSV export, print/PDF, business details, backup and restore
+- **Profits & Expenses**: what came in, what it cost, and what was spent
+- **Reports & Settings**: CSV export, business details, JSON backup and restore
+
+Stock and profit move together with each order, and deleting an order puts its stock back.
 
 ## How it's built
 
-The whole app is one HTML file: vanilla JavaScript, no framework, no build step. Data lives in `localStorage` on the owner's device, with JSON backup/restore and CSV export so nothing is ever locked in. A service worker makes it an installable, offline-first PWA: it works with no signal, which matters in the Philippines.
+- **React 19** + **TypeScript**, built with **Vite**
+- **Tailwind CSS v4** and **Framer Motion** for the interface
+- **Dexie** (IndexedDB) for storage: data stays on the owner's device, with no server to pay for or go down
+- **vite-plugin-pwa** for an installable, offline-first app that works with no signal, which matters in the Philippines
+- **Vitest** + **Testing Library**, with 108 tests over the sale, order, catalog, CSV and import logic
 
-That single-file constraint is deliberate. It deploys anywhere, loads fast on cheap phones, and the owner owns their data completely. There's no server to pay for or go down.
+Each sale saves the unit cost at that moment, so changing a price later doesn't rewrite past profit.
+
+It started as a single HTML file in vanilla JavaScript. I rebuilt it in React and TypeScript in August 2026; the original is kept in [`_archive-v6-index.html`](_archive-v6-index.html).
 
 ## Running it
 
-Open `index.html` in a browser. That's it. (Or serve the folder and install it as a PWA.)
+```bash
+npm install
+npm run dev      # start the dev server
+npm test         # run the tests
+npm run build    # type-check and build for production
+```
